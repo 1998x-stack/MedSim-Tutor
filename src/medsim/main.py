@@ -20,7 +20,7 @@ def database_ready(engine) -> bool:
         with engine.connect() as connection:
             return connection.execute(
                 text("SELECT version_num FROM alembic_version")
-            ).scalar() == "0002"
+            ).scalar() == "0003"
     except SQLAlchemyError:
         return False
 

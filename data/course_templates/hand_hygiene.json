@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "course_id": "hand-hygiene-cn",
+  "version": "draft-1",
+  "title": "手卫生与感染控制（待教师审核）",
+  "simulation_only": false,
+  "review_status": "draft",
+  "source_candidates": [
+    {
+      "source_id": "nhc_ws_t_313_2019",
+      "version": "2019",
+      "url": "https://www.nhc.gov.cn/wjw/s9496/202002/e24a17ba548048d1a38cbbc87555acf2/files/1739782231283_63331.pdf",
+      "license_status": "pending_verification",
+      "local_path": "nhc/hand_hygiene_2019.pdf",
+      "acquisition_status": "not_downloaded"
+    },
+    {
+      "source_id": "openrn_nursing_skills_2e",
+      "version": "2e",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK596735/",
+      "license_status": "pending_verification",
+      "local_path": "openrn/hand_hygiene.html",
+      "acquisition_status": "not_downloaded",
+      "role": "comparison_only"
+    }
+  ],
+  "learning_topics": [
+    "术语与适用范围",
+    "教学情境判断",
+    "操作流程与常见错误",
+    "训练反馈与复盘"
+  ],
+  "steps": [],
+  "rules": [],
+  "evidence_links": [],
+  "blocked_reason": "需本地授权原件、页码/章节证据及合格教师审核；不将不同地区规范自动混用。"
+}

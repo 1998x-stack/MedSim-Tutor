@@ -17,3 +17,5 @@ P1-A PR run #13 passed (36 tests, one warning). Added parser adapters, draft rel
 Parser dependency lock extracted from actual CI run 48981581146. That run failed only reported Ruff import ordering before tests. Corrected ordering and restored strict locked CI. Await latest results before claiming P1-B/C validation.
 
 CI #18 (48981876739) exposed two PostgreSQL failures after successful lock/lint/migrations (54 passed, 2 failed). Fixed INSERT outcome using RETURNING instead of rowcount; awaiting rerun. See gotchas.
+
+P1-B/C baseline 24d2b4d passed push #20 / PR #21: 56 tests and two CLI imports. P1-D/E/F candidate adds draft real-document DB import, real course onboarding template, synthetic-only release and evaluation. Read docs/development/P1_DEF_IMPLEMENTATION.md. Medical publication remains hard blocked; real data and teacher review NOT RUN. Verify latest CI.

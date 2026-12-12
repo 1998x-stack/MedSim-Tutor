@@ -17,3 +17,7 @@ Push run 48931219447 installed dependencies but Ruff failed I001 (migration impo
 Baseline 48bd9e6a12d2d1a1422c7e03ea7512723512081e: push #3 and PR #4 green, including PostgreSQL upgrade/downgrade/upgrade. Health listing previously accepted non-list containers and reused the 30s generation timeout; now strictly validates list and uses independent bounded timeout. Added regression tests; latest CI pending. Hosted CI lock candidate is not a committed lock until verified. Local sandbox cannot resolve PyPI and has no Ollama; real model remains NOT RUN.
 
 CI run 48932045235 generated a public-PyPI uv.lock; locked sync and 18 tests passed (one Starlette TestClient deprecation warning). Commit the generated lock and require uv lock --check in CI, remove temporary lock export. Final locked CI pending; local real inference remains unverified.
+
+## P1 initial CI
+
+Run 48933658783 failed Ruff I001 on import ordering in ingestion.py and test_ingestion.py. Locked dependency check/install passed; tests and migration were skipped. Reordered imports without disabling any checks. Await new CI before claiming test success.

@@ -1,8 +1,8 @@
 """Test local ingestion, immutable versions and source provenance."""
 
+import json
 from dataclasses import replace
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import pytest

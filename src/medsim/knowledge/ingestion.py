@@ -5,13 +5,13 @@ local CLI, not an upload service; hostile concurrent filesystem mutations
 are outside its trust boundary.
 """
 
+import json
+import os
+import re
 from dataclasses import asdict, dataclass
 from datetime import date
 from hashlib import sha256
-import json
-import os
 from pathlib import Path
-import re
 from tempfile import NamedTemporaryFile
 from typing import Literal
 from urllib.parse import urlsplit

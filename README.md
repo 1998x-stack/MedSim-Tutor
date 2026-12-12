@@ -13,7 +13,7 @@ P0 工程基础（候选实现，真实环境验收尚未完成）；P1/P2 尚�
 ```bash
 cp .env.example .env
 # 在 .env 设置随机、非空 POSTGRES_PASSWORD
-uv sync --extra dev
+uv sync --locked --extra dev
 docker compose up -d db
 uv run alembic upgrade head
 uv run uvicorn medsim.main:app --host 127.0.0.1 --port 8000

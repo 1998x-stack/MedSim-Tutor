@@ -5,11 +5,11 @@ import time
 
 import httpx
 import pytest
+from test_retrieval import release_fixture
 
 from medsim.retrieval.models import RetrievalError, Vector
 from medsim.retrieval.qdrant import QdrantIndex
 from medsim.retrieval.service import RetrievalService
-from test_retrieval import release_fixture
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("MEDSIM_TEST_QDRANT") != "1", reason="requires dedicated Qdrant instance",

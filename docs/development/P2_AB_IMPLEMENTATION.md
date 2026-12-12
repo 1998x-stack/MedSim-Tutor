@@ -36,3 +36,5 @@ EXPLORER_ENABLED=true uv run --locked uvicorn medsim.main:app --host 127.0.0.1 -
 ```
 
 Open http://127.0.0.1:8000/explorer. Read-only synthetic courses, draft document provenance and review history; no learner access or real medical data. Disabled by default and in production. Do not proxy, use forwarded client headers or bind publicly. HTML/JS uses textContent, no third-party scripts. This minimal same-origin UI intentionally has no Node toolchain; full React/Next UI planned later. No browser E2E yet.
+
+Run `uv run --locked python -m medsim.evaluation.retrieval_benchmark` after synthetic publication. The report is stored at data/runtime/retrieval_keyword_report.json and uploaded by CI. Only 25 supported questions are scored; 25 policy/refusal cases are excluded until P2-C/P3. A tiny corpus can inflate Recall@10, so report Recall@1 and MRR too.

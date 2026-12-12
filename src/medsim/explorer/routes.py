@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import sqlalchemy as sa
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 
 from medsim.persistence import schema_v1 as schema
@@ -17,7 +17,8 @@ def local_only(request: Request) -> None:
 
     Loopback is a local trust boundary, not authentication. Disable by default.
     """
-    if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
+    if (request.client is None or request.client.host not in {"127.0.0.1", "::1"}
+            or request.url.hostname not in {"127.0.0.1", "::1", "localhost"}):
         raise HTTPException(status_code=403, detail="local operator only")
 
 
@@ -33,8 +34,9 @@ def page(request: Request) -> HTMLResponse:
 
 
 @router.get("/explorer/api/courses")
-def courses(request: Request) -> list[dict]:
+def courses(request: Request, response: Response) -> list[dict]:
     local_only(request)
+    response.headers["Cache-Control"] = "no-store"
     with request.app.state.engine.connect() as conn:
         result = conn.execute(sa.select(
             schema.courses.c.course_id, schema.courses.c.version, schema.courses.c.title,
@@ -49,8 +51,9 @@ def courses(request: Request) -> list[dict]:
 
 
 @router.get("/explorer/api/courses/{course_id}/{version}")
-def detail(request: Request, course_id: str, version: str) -> dict:
+def detail(request: Request, response: Response, course_id: str, version: str) -> dict:
     local_only(request)
+    response.headers["Cache-Control"] = "no-store"
     with request.app.state.engine.connect() as conn:
         course = conn.execute(sa.select(schema.courses).where(
             schema.courses.c.course_id == course_id, schema.courses.c.version == version,

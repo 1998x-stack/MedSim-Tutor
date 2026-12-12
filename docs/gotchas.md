@@ -1,0 +1,9 @@
+# Gotchas
+
+- Ollama 原生 URL 与 OpenAI-compatible URL 不同，后者通常包含 /v1；不要重复拼接。
+- 模型列表可达不代表推理可用；必须运行真实 completion。
+- PostgreSQL 密码含特殊字符时使用 SQLAlchemy URL.create。
+- 医学资料公开可读不表示可以再分发；来源清单是候选，并非已下载或已审核。
+- 当前 P0 readiness 检查初始 migration revision；新增 migration 后应改为与预期 head 比较。
+- uv.lock 尚未生成，依赖仍为版本范围，不能宣称可重复构建。
+- 语音/检索/医学审核均 NOT RUN，非已完成项。

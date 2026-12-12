@@ -96,3 +96,41 @@ class HTTPModelProvider:
         if not isinstance(text, str) or not text.strip():
             raise ProviderError("empty model response")
         return text.strip()
+
+
+    async def complete_structured(self, system: str, user: str, schema: dict) -> str:
+        """Separate system and untrusted data; require a completed structured response."""
+        body = {
+            "model": self.settings.llm_model,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            "stream": False,
+        }
+        if self._native:
+            body["think"] = False
+            body["format"] = schema
+            body["options"] = {"num_predict": self.settings.rag_max_output_tokens,
+                               "temperature": 0, "num_ctx": 8192}
+            path = "/api/chat"
+        else:
+            body["max_tokens"] = self.settings.rag_max_output_tokens
+            body["temperature"] = 0
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "evidence_selection", "strict": True, "schema": schema,
+            }}
+            path = "/chat/completions"
+        payload = await self._request("POST", path, json=body)
+        try:
+            if self._native:
+                if payload.get("done") is not True or payload.get("done_reason") != "stop":
+                    raise ProviderError("incomplete structured response")
+                value = payload["message"]["content"]
+            else:
+                choice = payload["choices"][0]
+                if choice.get("finish_reason") != "stop":
+                    raise ProviderError("incomplete structured response")
+                value = choice["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ProviderError("invalid structured response") from exc
+        if not isinstance(value, str) or not value.strip() or len(value) > 4096:
+            raise ProviderError("invalid structured response")
+        return value.strip()

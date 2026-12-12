@@ -1,5 +1,7 @@
 """Integration tests reuse the disposable PostgreSQL fixture from P1-C."""
 
+import os
+
 import pytest
 import sqlalchemy as sa
 
@@ -8,8 +10,10 @@ from medsim.persistence import schema_v1 as schema
 from medsim.persistence.repository import persist_demo_course, persist_document
 from medsim.persistence.schema_review_v1 import events, releases
 
-# Explicitly reuse fixtures and opt-in marker without importing test functions.
-from test_postgres_curriculum import connection, imported, pytestmark  # noqa: F401
+pytestmark = pytest.mark.skipif(
+    os.environ.get("MEDSIM_TEST_POSTGRES") != "1",
+    reason="requires migrated disposable PostgreSQL test database",
+)
 
 AUTH = LocalAuthority({"author": "author", "reviewer": "reviewer", "publisher": "publisher"})
 

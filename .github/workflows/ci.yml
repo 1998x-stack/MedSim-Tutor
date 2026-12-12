@@ -52,3 +52,9 @@ jobs:
         with:
           name: keyword-retrieval-report
           path: data/runtime/retrieval_keyword_report.json
+      - run: uv run --locked python -m medsim.rag.cli benchmark --backend extractive --mode keyword
+      - run: uv run --locked python -m medsim.rag.cli benchmark --backend extractive --mode parent_keyword
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rag-extractive-reports
+          path: data/runtime/rag_extractive_*_report.json

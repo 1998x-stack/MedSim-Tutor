@@ -23,3 +23,7 @@ P1-B/C baseline 24d2b4d passed push #20 / PR #21: 56 tests and two CLI imports. 
 ## P1-G/P2-A/B stacked candidate
 
 Branch feat/p2-retrieval-baseline targets feat/p1-data-ingestion (a64f43a, 66 tests). Added opt-in local read-only synthetic explorer, BM25, BGE-M3 adapter and Qdrant dense/sparse RRF, synthetic demo release CLI. No LLM answers, clinical publication or real BGE evaluation. See docs/development/P2_AB_IMPLEMENTATION.md. Latest CI must be checked.
+
+## P2-C/D candidate
+
+PR #3 baseline 0826cc2: 80 tests passed and keyword Recall@1=.84/MRR=.92 on 25 supported synthetic cases. Added structural child keyword retrieval, optional cross-encoder, explicit demo-only policy, extractive selection with strict structured LLM adapter, citation/release recheck, CLI and 50-case benchmark. No generated prose, real model inference or clinical publication. See docs/development/P2_CD_IMPLEMENTATION.md. Latest CI pending; no phase promotion.

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from medsim.knowledge.publication import ReviewError
 from medsim.providers import ProviderError
@@ -121,5 +122,6 @@ class AnswerService:
                 current["locator"], current["content_sha256"], current["content"],
             )
             return Answer("answer_with_citation", (citation,), after.revision, after.digest)
-        except (RetrievalError, ReviewError, ProviderError, OSError, RuntimeError, KeyError):
+        except (RetrievalError, ReviewError, ProviderError, OSError, RuntimeError, KeyError,
+                SQLAlchemyError):
             return Answer("refuse_unavailable")

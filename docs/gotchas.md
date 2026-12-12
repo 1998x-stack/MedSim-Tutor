@@ -7,3 +7,7 @@
 - 当前 P0 readiness 检查初始 migration revision；新增 migration 后应改为与预期 head 比较。
 - uv.lock 尚未生成，依赖仍为版本范围，不能宣称可重复构建。
 - 语音/检索/医学审核均 NOT RUN，非已完成项。
+
+## 2026-12-12 CI first run
+
+Push run 48931219447 installed dependencies but Ruff failed I001 (migration import order) and TRY004 (invalid provider payload type). Pytest and migration commands were skipped. Fix import order, raise/catch TypeError for non-object JSON and add regression case. Re-run CI; do not claim success until confirmed.

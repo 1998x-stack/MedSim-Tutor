@@ -34,7 +34,7 @@ async def test_completion(provider, base, path, payload):
         assert await HTTPModelProvider(settings, client).complete("test") == "ok"
 
 
-@pytest.mark.parametrize("status,payload", [(503, {}), (200, {}), (200, {"message": {"content": ""}})])
+@pytest.mark.parametrize("status,payload", [(503, {}), (200, {}), (200, []), (200, {"message": {"content": ""}})])
 async def test_invalid_completion(status, payload):
     transport = httpx.MockTransport(lambda _: httpx.Response(status, json=payload))
     async with httpx.AsyncClient(transport=transport) as client:

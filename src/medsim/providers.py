@@ -45,9 +45,9 @@ class HTTPModelProvider:
             response.raise_for_status()
             payload = response.json()
             if not isinstance(payload, dict):
-                raise ValueError("invalid payload")
+                raise TypeError("invalid payload")
             return payload
-        except (httpx.HTTPError, ValueError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError) as exc:
             # 不泄露供应商响应、密钥或用户输入。
             raise ProviderError("model request failed") from exc
 

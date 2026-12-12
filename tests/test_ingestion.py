@@ -60,7 +60,7 @@ def test_conflicting_version_preserves_original(roots, metadata):
     ("binary.md", b"a\x00b"),
     ("invalid.md", b"\xff"),
     ("unsupported.pdf", b"%PDF"),
-    ("unsupported.html", b"<p>hello</p>"),
+    ("unsupported.xlsx", b"<p>hello</p>"),
 ])
 def test_invalid_documents(roots, metadata, name, raw):
     incoming, store = roots

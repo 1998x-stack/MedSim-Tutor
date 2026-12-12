@@ -16,6 +16,9 @@ from tempfile import NamedTemporaryFile
 from typing import Literal
 from urllib.parse import urlsplit
 
+from medsim.knowledge.parsers.base import ParseError
+from medsim.knowledge.parsers.registry import parse_document
+
 MAX_BYTES = 10 * 1024 * 1024
 PARSER_VERSION = "markdown-lines-v1"
 IDENTIFIER = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}")
@@ -75,10 +78,19 @@ class SourceSpan:
     """Exact decoded text and inclusive, one-based original line bounds."""
 
     unit_id: str
-    start_line: int
-    end_line: int
+    start_line: int | None
+    end_line: int | None
     content: str
     content_sha256: str
+
+
+@dataclass(frozen=True)
+class LocatedSpan(SourceSpan):
+    """A structured span from a non-line-oriented source."""
+
+    locator: str
+    kind: str
+    cells: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -169,37 +181,55 @@ def _parse_spans(
 def ingest(
     input_root: Path, relative_path: Path, storage_root: Path, metadata: SourceMetadata
 ) -> ImportedDocument:
-    """Import UTF-8 Markdown/text without network access or content execution.
-
-    PDFs and HTML are explicitly unsupported until parser adapters are added.
-    A source version is immutable, including metadata and provenance.
-    """
+    """Import a supported document as immutable draft data, without network access."""
     metadata.validate()
     source = _safe_path(input_root.resolve(strict=True), relative_path)
-    if source.suffix.lower() not in {".md", ".txt"}:
-        raise IngestionError("unsupported format; only UTF-8 Markdown/text implemented")
+    extension = source.suffix.lower()
+    if extension not in {".md", ".txt", ".pdf", ".docx", ".html", ".htm"}:
+        raise IngestionError("unsupported source format")
     if not source.is_file():
         raise IngestionError("source is not a regular file")
     with source.open("rb") as handle:
         raw = handle.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise IngestionError("source exceeds size limit")
-    try:
-        decoded = raw.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise IngestionError("source must be UTF-8") from exc
-    if "\x00" in decoded:
-        raise IngestionError("binary content is not supported")
     digest = sha256(raw).hexdigest()
-    spans = _parse_spans(decoded, metadata, digest)
+    if extension in {".md", ".txt"}:
+        try:
+            decoded = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise IngestionError("source must be UTF-8") from exc
+        if "\x00" in decoded:
+            raise IngestionError("binary content is not supported")
+        spans = _parse_spans(decoded, metadata, digest)
+        parser_version = PARSER_VERSION
+        media_type = "text/markdown" if extension == ".md" else "text/plain"
+    else:
+        try:
+            spec, blocks = parse_document(extension, raw)
+        except ParseError as exc:
+            raise IngestionError(str(exc)) from exc
+        parser_version, media_type = spec.version, spec.media_type
+        located = []
+        for block in blocks:
+            content_hash = sha256(block.content.encode("utf-8")).hexdigest()
+            identity = json.dumps([
+                metadata.source_id, metadata.version, digest,
+                parser_version, block.locator, content_hash,
+            ])
+            located.append(LocatedSpan(
+                sha256(identity.encode()).hexdigest(), None, None,
+                block.content, content_hash, block.locator, block.kind, block.cells,
+            ))
+        spans = tuple(located)
     root = storage_root.resolve()
     raw_rel = Path("objects") / digest
     manifest_rel = Path("documents") / metadata.source_id / f"{metadata.version}.json"
     result = ImportedDocument(
         source=metadata, sha256=digest, byte_size=len(raw),
         original_filename=source.name,
-        media_type="text/markdown" if source.suffix.lower() == ".md" else "text/plain",
-        parser_version=PARSER_VERSION, raw_path=raw_rel.as_posix(),
+        media_type=media_type,
+        parser_version=parser_version, raw_path=raw_rel.as_posix(),
         review_status="draft", spans=spans,
     )
     payload = (json.dumps(asdict(result), ensure_ascii=False, sort_keys=True, indent=2)

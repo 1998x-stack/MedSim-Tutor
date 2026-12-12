@@ -15,12 +15,12 @@ from medsim.providers import HTTPModelProvider
 
 
 def database_ready(engine) -> bool:
-    """Check connectivity and presence of the initial migration."""
+    """Check connectivity and presence of the expected migration."""
     try:
         with engine.connect() as connection:
             return connection.execute(
                 text("SELECT version_num FROM alembic_version")
-            ).scalar() == "0001"
+            ).scalar() == "0002"
     except SQLAlchemyError:
         return False
 

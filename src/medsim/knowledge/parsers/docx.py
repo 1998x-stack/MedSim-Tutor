@@ -2,11 +2,11 @@
 
 import json
 from io import BytesIO
+from xml.etree.ElementTree import ParseError as XMLParseError
 from zipfile import BadZipFile, ZipFile
 
 from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
-from xml.etree.ElementTree import ParseError as XMLParseError
 
 from medsim.knowledge.parsers.base import ParsedBlock, ParseError
 

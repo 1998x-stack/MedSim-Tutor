@@ -13,3 +13,5 @@ Base P0 commit deaf10f3b61b3a8e7f630836251eb51aceafd383: push #7 and PR #8 compl
 ## P1-B/C candidate
 
 P1-A PR run #13 passed (36 tests, one warning). Added parser adapters, draft relational schema migration 0002, synthetic curriculum validator/repository/CLI and real PostgreSQL tests. See docs/development/P1_BC_IMPLEMENTATION.md and docs/architecture/DATA_MODEL_P1.md. New pypdf/defusedxml dependencies require a regenerated lock and latest CI. P0 local runtime remains unverified, real medical content and publication are blocked. Do not merge into main.
+
+Parser dependency lock extracted from actual CI run 48981581146. That run failed only reported Ruff import ordering before tests. Corrected ordering and restored strict locked CI. Await latest results before claiming P1-B/C validation.

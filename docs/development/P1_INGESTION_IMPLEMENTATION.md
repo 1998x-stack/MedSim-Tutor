@@ -27,3 +27,7 @@ Repeat the same import: same digest and manifest. Changing bytes or metadata und
 ## Remaining
 
 PDF/HTML parser adapters, structured table/heading semantics, relational schema and migrations, full course validation, role-based teacher review and publication, 50 golden cases, UI. Authorized real documents have not been downloaded or parsed. No clinical content is approved. No RAG index. P0 real local model and local Compose validation remain NOT RUN.
+
+## Superseded limitations
+
+The P1-B/C candidate adds PDF, HTML and DOCX adapters and relational persistence. See [P1-B/C implementation](P1_BC_IMPLEMENTATION.md) for current scope; the preceding unsupported-format description applies to the earlier P1-A slice only.

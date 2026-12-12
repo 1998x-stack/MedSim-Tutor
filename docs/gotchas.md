@@ -21,3 +21,7 @@ CI run 48932045235 generated a public-PyPI uv.lock; locked sync and 18 tests pas
 ## P1 initial CI
 
 Run 48933658783 failed Ruff I001 on import ordering in ingestion.py and test_ingestion.py. Locked dependency check/install passed; tests and migration were skipped. Reordered imports without disabling any checks. Await new CI before claiming test success.
+
+## P1-B/C
+
+Run 48981581146 generated a new lock and installed pypdf/defusedxml successfully, then failed I001 in DOCX parser imports. Reorder imports, commit the genuine CI lock, and restore strict locked CI. PDF text extraction is not OCR/table reconstruction. DOCX ZIP bounds and defusedxml do not constitute a sandbox. Parser fixtures and PostgreSQL tests do not establish clinical accuracy. P0 local inference remains NOT RUN.

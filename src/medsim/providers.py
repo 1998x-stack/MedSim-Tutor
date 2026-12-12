@@ -34,13 +34,15 @@ class HTTPModelProvider:
     def _native(self) -> bool:
         return self.settings.llm_provider == "ollama"
 
-    async def _request(self, method: str, path: str, **kwargs: object) -> dict:
+    async def _request(
+        self, method: str, path: str, *, timeout: float | None = None, **kwargs: object
+    ) -> dict:
         key = self.settings.llm_api_key.get_secret_value()
         headers = {"Authorization": f"Bearer {key}"} if key else {}
         try:
             response = await self.client.request(
                 method, self.settings.llm_base_url.rstrip("/") + path,
-                headers=headers, timeout=self.settings.llm_timeout_seconds, **kwargs,
+                headers=headers, timeout=timeout or self.settings.llm_timeout_seconds, **kwargs,
             )
             response.raise_for_status()
             payload = response.json()
@@ -54,19 +56,19 @@ class HTTPModelProvider:
     async def ready(self) -> bool:
         """Require configured model to appear in model listing."""
         try:
-            if self._native:
-                payload = await self._request("GET", "/api/tags")
-                return any(
-                    isinstance(item, dict) and
-                    item.get("name") == self.settings.llm_model
-                    for item in payload.get("models", [])
-                )
-            payload = await self._request("GET", "/models")
-            return any(
-                isinstance(item, dict) and item.get("id") == self.settings.llm_model
-                for item in payload.get("data", [])
+            path = "/api/tags" if self._native else "/models"
+            payload = await self._request(
+                "GET", path, timeout=self.settings.llm_health_timeout_seconds
             )
-        except (ProviderError, TypeError):
+            items = payload.get("models" if self._native else "data")
+            key = "name" if self._native else "id"
+            if not isinstance(items, list):
+                return False
+            return any(
+                isinstance(item, dict) and item.get(key) == self.settings.llm_model
+                for item in items
+            )
+        except ProviderError:
             return False
 
     async def complete(self, prompt: str) -> str:

@@ -1,5 +1,5 @@
 # Handoff
 
-本次基线：空仓库初始化后在 feat/p0-foundation 实现 P0 候选。设计文档与来源清单已编写；P1/P2 实现尚未开始。真实模型、Docker、迁移、CI、uv.lock 状态以实际执行证据为准，提交时均未验证。
+P0 candidate branch feat/p0-foundation. Commit 48bd9e6a12d2d1a1422c7e03ea7512723512081e: push run 48931327132 and PR run 48931333340 succeeded; Ruff, pytest and PostgreSQL migration round trip passed. Real Ollama, local Compose end-to-end, dependency lock commit remain pending at that baseline. Subsequent hardening adds bounded model health timeout, malformed model-list checks and CI-generated lock candidate. Check latest commit CI before claiming PASS.
 
-下一步：先验证 CI；本地运行 P0 spec 中全部命令，生成 uv.lock，修复发现的问题，记录证据；仅 Gate 0 通过后开始 P1。没有教师时只能开发合成演示，正式医学审核 BLOCKED。
+P1/P2 are specs only. P1 data-contract preparation can proceed without publishing medical knowledge; implementation and integration start after Gate 0. No teacher review yet. Read docs/development/phases/P1_DATA_ENGINEERING.md and docs/evaluation/ACCEPTANCE_GATES.md.

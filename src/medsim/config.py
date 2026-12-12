@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     llm_model: str = Field(default="qwen3.5:4b", min_length=1)
     llm_api_key: SecretStr = SecretStr("")
     llm_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    llm_health_timeout_seconds: float = Field(default=3, gt=0, le=10)
 
     @property
     def database_url(self) -> URL:

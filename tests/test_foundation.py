@@ -61,3 +61,33 @@ def test_not_ready_returns_503(monkeypatch):
         response = client.get("/health/ready")
         assert response.status_code == 503
         assert response.json()["status"] == "not_ready"
+
+
+@pytest.mark.parametrize("models", [None, {}, "invalid", 123, [None], [{"name": "wrong"}]])
+async def test_malformed_model_listing(models):
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, json={"models": models}))
+    async with httpx.AsyncClient(transport=transport) as client:
+        provider = HTTPModelProvider(Settings(llm_provider="ollama"), client)
+        assert not await provider.ready()
+
+
+async def test_health_uses_separate_timeout():
+    settings = Settings(llm_provider="ollama", llm_health_timeout_seconds=2)
+
+    def handler(request):
+        assert request.extensions["timeout"]["read"] == 2
+        return httpx.Response(200, json={"models": [{"name": settings.llm_model}]})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        assert await HTTPModelProvider(settings, client).ready()
+
+
+async def test_provider_timeout_is_sanitized():
+    def handler(request):
+        raise httpx.ReadTimeout("sensitive upstream details", request=request)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        provider = HTTPModelProvider(Settings(llm_provider="ollama"), client)
+        assert not await provider.ready()
+        with pytest.raises(ProviderError, match="^model request failed$"):
+            await provider.complete("test")

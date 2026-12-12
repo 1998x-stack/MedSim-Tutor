@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "course_id": "demo-device-orientation",
+  "version": "1.0",
+  "title": "虚构模拟设备入门",
+  "simulation_only": true,
+  "review_status": "draft",
+  "source_id": "demo-device-orientation",
+  "source_version": "1.0",
+  "steps": [
+    {
+      "id": "A",
+      "event": "marker.selected"
+    },
+    {
+      "id": "B",
+      "event": "confirmation.clicked",
+      "requires": [
+        "A"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "DEMO-R1",
+      "error": "wrong_marker",
+      "score_delta": -5
+    },
+    {
+      "id": "DEMO-R2",
+      "error": "prerequisite_missing",
+      "score_delta": -10
+    }
+  ],
+  "policy": {
+    "practice": {
+      "hints": true
+    },
+    "assessment": {
+      "hints": false
+    },
+    "review": {
+      "hints": true
+    }
+  }
+}

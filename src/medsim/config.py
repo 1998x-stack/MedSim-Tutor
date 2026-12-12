@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     app_env: Literal["development", "test", "production"] = "development"
+    explorer_enabled: bool = False
     postgres_user: str = "medsim"
     postgres_password: SecretStr = SecretStr("")
     postgres_db: str = "medsim"
@@ -22,6 +23,7 @@ class Settings(BaseSettings):
     llm_model: str = Field(default="qwen3.5:4b", min_length=1)
     llm_api_key: SecretStr = SecretStr("")
     llm_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    rag_max_output_tokens: int = Field(default=512, ge=128, le=2048)
     llm_health_timeout_seconds: float = Field(default=3, gt=0, le=10)
 
     @property

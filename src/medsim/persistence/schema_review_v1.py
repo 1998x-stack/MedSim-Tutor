@@ -2,7 +2,10 @@
 
 import sqlalchemy as sa
 
-from medsim.persistence.schema_v1 import courses, metadata
+from medsim.persistence.schema_v1 import courses
+
+# Separate metadata prevents migration 0002 create_all from seeing future tables.
+metadata = sa.MetaData()
 
 releases = sa.Table(
     "course_releases", metadata,

@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     app_env: Literal["development", "test", "production"] = "development"
+    explorer_enabled: bool = False
     postgres_user: str = "medsim"
     postgres_password: SecretStr = SecretStr("")
     postgres_db: str = "medsim"

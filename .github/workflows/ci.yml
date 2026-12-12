@@ -19,6 +19,10 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U medsim -d medsim"
           --health-interval 5s --health-timeout 5s --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.13.6
+        ports:
+          - 6333:6333
     env:
       POSTGRES_PASSWORD: ci-only-test-password
       APP_ENV: test
@@ -37,5 +41,8 @@ jobs:
       - run: uv run --locked pytest -q
         env:
           MEDSIM_TEST_POSTGRES: "1"
+          MEDSIM_TEST_QDRANT: "1"
       - run: uv run --locked python -m medsim.curriculum.cli
       - run: uv run --locked python -m medsim.curriculum.cli
+      - run: uv run --locked python -m medsim.retrieval.demo
+      - run: uv run --locked python -m medsim.retrieval.cli search --mode keyword

@@ -26,3 +26,13 @@ A trusted local operator must separately submit/approve/publish the synthetic fi
 ## Evaluation
 
 Run real PostgreSQL and Qdrant with deterministic test embeddings to validate transport and scope, separately from actual BGE quality. Golden keyword metrics are development evidence, not clinical quality or safety. P2-C requires independently calibrated evidence checks and final answer policy.
+
+## Local explorer and demo
+
+```bash
+uv run --locked python -m medsim.retrieval.demo
+uv run --locked python -m medsim.retrieval.cli search --mode keyword
+EXPLORER_ENABLED=true uv run --locked uvicorn medsim.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000/explorer. Read-only synthetic courses, draft document provenance and review history; no learner access or real medical data. Disabled by default and in production. Do not proxy, use forwarded client headers or bind publicly. HTML/JS uses textContent, no third-party scripts. This minimal same-origin UI intentionally has no Node toolchain; full React/Next UI planned later. No browser E2E yet.

@@ -19,3 +19,7 @@ Parser dependency lock extracted from actual CI run 48981581146. That run failed
 CI #18 (48981876739) exposed two PostgreSQL failures after successful lock/lint/migrations (54 passed, 2 failed). Fixed INSERT outcome using RETURNING instead of rowcount; awaiting rerun. See gotchas.
 
 P1-B/C baseline 24d2b4d passed push #20 / PR #21: 56 tests and two CLI imports. P1-D/E/F candidate adds draft real-document DB import, real course onboarding template, synthetic-only release and evaluation. Read docs/development/P1_DEF_IMPLEMENTATION.md. Medical publication remains hard blocked; real data and teacher review NOT RUN. Verify latest CI.
+
+## P1-G/P2-A/B stacked candidate
+
+Branch feat/p2-retrieval-baseline targets feat/p1-data-ingestion (a64f43a, 66 tests). Added opt-in local read-only synthetic explorer, BM25, BGE-M3 adapter and Qdrant dense/sparse RRF, synthetic demo release CLI. No LLM answers, clinical publication or real BGE evaluation. See docs/development/P2_AB_IMPLEMENTATION.md. Latest CI must be checked.

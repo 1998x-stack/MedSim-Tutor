@@ -43,6 +43,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="MedSim-Tutor", version="0.1.0", lifespan=lifespan)
 
+    if config.explorer_enabled and config.app_env != "production":
+        from medsim.explorer.routes import router
+
+        app.include_router(router)
+
     @app.get("/health/live")
     async def live() -> dict[str, str]:
         return {"status": "alive"}

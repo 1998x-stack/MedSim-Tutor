@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedSim-Tutor · Knowledge Explorer</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f8;--panel:#fff;--ink:#20343b;--muted:#64767f;--line:#d8e2e6;--accent:#176c70}
+@media(prefers-color-scheme:dark){:root{--bg:#111c22;--panel:#1b2930;--ink:#e0eaee;--muted:#a2b6bf;--line:#354950;--accent:#87d4d1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans SC",sans-serif}
+header{padding:20px 32px;border-bottom:1px solid var(--line);background:var(--panel)}h1,h2,h3,p{margin:0 0 12px}h1{font-size:23px}h2{font-size:19px}h3{font-size:15px}
+main{max-width:1350px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(210px,280px) minmax(0,1fr);gap:20px}
+aside,section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+small,.muted{color:var(--muted)}button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:9px}
+button{width:100%;text-align:left;margin-bottom:8px;cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--accent)}
+input{width:100%;margin-bottom:12px}article{padding:14px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}code{font-size:12px;overflow-wrap:anywhere}
+.status{font-weight:600;color:var(--accent)}.notice{max-width:1350px;margin:16px auto 0;padding:0 24px}.notice p{border-left:3px solid var(--accent);padding:8px 12px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:12px}header{padding:16px}.notice{padding:0 12px}}
+</style></head><body>
+<header><h1>MedSim-Tutor <small> / Knowledge Explorer</small></h1><p class="muted">教学资料 · 来源追踪 · 审核历史</p></header>
+<div class="notice"><p>本地只读工程工作台 · 仅显示合成资料（包括草稿），不用于真实临床教学。检索发布权限与此预览独立。</p></div>
+<main><aside><h2>课程与版本</h2><button id="refresh">刷新</button><div id="courses" aria-live="polite">正在加载…</div></aside>
+<section><h2 id="title">请选择课程</h2><p id="status" class="status" role="status"></p><h3>原始文档及 SHA256</h3><div id="docs"></div><h3>知识单元</h3><label for="filter" class="muted">过滤当前预览</label><input id="filter" type="search" placeholder="输入文字或证据 ID"><div id="units"></div><h3>审核历史</h3><div id="history"></div></section></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id); let units=[], generation=0;
+function node(tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;}
+async function get(path){const res=await fetch(path,{cache:"no-store"});if(!res.ok)throw Error("请求失败 "+res.status);return await res.json();}
+function renderUnits(){const q=$("filter").value.toLowerCase();$("units").replaceChildren();const filtered=units.filter(u=>(u.content+" "+u.unit_id).toLowerCase().includes(q));$("units").append(node("p","显示 "+filtered.length+" / "+units.length+" 个片段","muted"));for(const u of filtered){const a=node("article","");a.append(node("code",u.source_id+" / "+u.source_version+" · "+JSON.stringify(u.locator)),node("p",u.content),node("code",u.unit_id));$("units").append(a);}}
+async function select(c,button){const ticket=++generation;for(const b of $("courses").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b===button));$("status").textContent="加载中…";$("title").textContent=c.title+" · "+c.version;units=[];for(const id of ["docs","units","history"])$(id).replaceChildren();try{const d=await get("/explorer/api/courses/"+encodeURIComponent(c.course_id)+"/"+encodeURIComponent(c.version));if(ticket!==generation)return;$("status").textContent="合成资料 · "+(c.release_state||"draft")+" · 每份文档最多预览 "+d.unit_limit_per_document+" 个片段";for(const doc of d.documents){const a=node("article","");a.append(node("p",doc.source_id+" · "+doc.version),node("code",doc.raw_sha256),node("p",doc.media_type+" / "+doc.parser_version,"muted"));$("docs").append(a);}units=d.units;renderUnits();for(const e of d.history)$("history").append(node("article","#"+e.revision+" "+e.action+" · "+e.created_at));if(!d.history.length)$("history").append(node("p","暂无审核记录","muted"));}catch(e){if(ticket===generation)$("status").textContent=e.message;}}
+async function refresh(){const ticket=++generation;$("courses").replaceChildren(node("p","正在加载…"));try{const cs=await get("/explorer/api/courses");if(ticket!==generation)return;$("courses").replaceChildren();for(const c of cs){const b=node("button",c.title+" · "+c.version+" / "+(c.release_state||"draft"));b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>select(c,b));$("courses").append(b);}if(cs.length)select(cs[0],$("courses").firstElementChild);else{$("courses").append(node("p","暂无合成课程"));$("title").textContent="请选择课程";$("status").textContent="";units=[];for(const id of ["docs","units","history"])$(id).replaceChildren();}}catch(e){if(ticket===generation)$("courses").replaceChildren(node("p",e.message));}}
+$("refresh").addEventListener("click",refresh);$("filter").addEventListener("input",renderUnits);refresh();
+</script></body></html>

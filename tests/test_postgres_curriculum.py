@@ -53,6 +53,8 @@ def test_roundtrip_and_idempotence(connection, imported):
     document, course = imported
     assert persist_document(connection, document)
     assert persist_demo_course(connection, course)
+    assert connection.execute(sa.select(sa.func.count()).select_from(schema.course_documents)).scalar() == 1
+    assert connection.execute(sa.select(sa.func.count()).select_from(schema.steps)).scalar() == 2
     assert not persist_document(connection, document)
     assert not persist_demo_course(connection, course)
     assert connection.execute(sa.select(sa.func.count()).select_from(schema.units)).scalar() == len(

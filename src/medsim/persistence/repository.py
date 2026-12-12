@@ -32,10 +32,14 @@ def _insert_version(
     Caller owns the transaction and must roll it back on any exception.
     """
     columns = list(table.primary_key.columns)
-    result = connection.execute(
-        insert(table).values(**row).on_conflict_do_nothing(index_elements=columns)
-    )
-    if result.rowcount == 1:
+    # PostgreSQL RETURNING distinguishes an inserted row from a conflict.
+    # Do not rely on driver rowcount for INSERT ... ON CONFLICT.
+    inserted = connection.execute(
+        insert(table).values(**row).on_conflict_do_nothing(
+            index_elements=columns
+        ).returning(*columns)
+    ).first()
+    if inserted is not None:
         return True
     predicate = sa.and_(*(column == row[column.name] for column in columns))
     existing = connection.execute(sa.select(table.c[hash_field]).where(predicate)).scalar_one()

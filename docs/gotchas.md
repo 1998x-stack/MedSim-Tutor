@@ -25,3 +25,5 @@ Run 48933658783 failed Ruff I001 on import ordering in ingestion.py and test_ing
 ## P1-B/C
 
 Run 48981581146 generated a new lock and installed pypdf/defusedxml successfully, then failed I001 in DOCX parser imports. Reorder imports, commit the genuine CI lock, and restore strict locked CI. PDF text extraction is not OCR/table reconstruction. DOCX ZIP bounds and defusedxml do not constitute a sandbox. Parser fixtures and PostgreSQL tests do not establish clinical accuracy. P0 local inference remains NOT RUN.
+
+Run 48981876739: committed lock, Ruff and migration round trip passed; 54 tests passed, 2 failed. Initial insert used rowcount == 1 to distinguish insert from ON CONFLICT, which misclassified successful insert and skipped dependent rows. Switch to PostgreSQL RETURNING and test first insertion, duplicate insertion, dependent rows and cross-scope FK rejection. No skipped checks or reduced assertions.

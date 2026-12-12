@@ -1,0 +1,22 @@
+schema_version: 1
+sources:
+  - id: openrn_nursing_skills_2e
+    url: https://www.ncbi.nlm.nih.gov/books/NBK596735/
+    language: en
+    license_candidate: CC-BY-4.0
+    download_status: not_downloaded
+    redistribution: pending_verification
+    review_status: pending
+  - id: nhc_ws_t_313_2019
+    url: https://std.samr.gov.cn/hb/search/stdHBDetailed?id=998D2DF610649B80E05397BE0A0A5F0D
+    language: zh-CN
+    license_candidate: unknown
+    download_status: not_downloaded
+    redistribution: pending_verification
+    review_status: pending
+  - id: who_hand_hygiene_manual
+    url: https://www.who.int/publications/i/item/9789241598606
+    language: en
+    download_status: not_downloaded
+    redistribution: not_enabled
+    review_status: pending

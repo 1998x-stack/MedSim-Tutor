@@ -28,8 +28,8 @@ def release():
         "| DEMO-R1 | 选择错误颜色 | -5 |\n| DEMO-R2 | 未完成 A 就提交 B | -10 |",
     ]):
         units.append({
-            "unit_id": str(index), "content": content, "source_id": "demo",
-            "source_version": "1", "locator": {"start_line": index + 1},
+            "unit_id": str(index), "content": content, "source_id": "demo-device-orientation",
+            "source_version": "1.0", "locator": {"start_line": index + 1},
             "content_sha256": sha256(content.encode()).hexdigest(),
             "course_id": scope.course_id, "course_version": scope.version,
             "simulation_only": True, "publication_status": "published",
@@ -170,3 +170,28 @@ async def test_truncated_structured_response():
         model = HTTPModelProvider(Settings(llm_provider="ollama"), client)
         with pytest.raises(ProviderError, match="incomplete"):
             await model.complete_structured("system", "data", {})
+
+
+async def test_matching_anchor_in_another_document_is_not_authorized(release):
+    altered = [dict(unit, source_id="another-document") for unit in release.units]
+    wrong_source = replace(release, units=tuple(altered))
+    answer = await AnswerService(RetrievalService(lambda _: wrong_source)).answer(
+        release.scope, "任务 A 要做什么？", "practice",
+    )
+    assert answer.status == "refuse_insufficient" and not answer.citations
+
+
+async def test_model_selected_id_is_revalidated_against_latest_content(release):
+    calls = 0
+    def load(scope):
+        nonlocal calls
+        calls += 1
+        if calls <= 3:
+            return release
+        altered = [dict(unit) for unit in release.units]
+        altered[0]["content"] = "tampered after retrieval"
+        return replace(release, units=tuple(altered))
+    answer = await AnswerService(RetrievalService(load)).answer(
+        release.scope, "任务 A 要做什么？", "practice",
+    )
+    assert answer.status == "refuse_unavailable" and not answer.citations

@@ -31,3 +31,7 @@ Run 48981876739: committed lock, Ruff and migration round trip passed; 54 tests 
 ## P1-D/E/F initial CI
 
 Run 48982436368 failed migration 0003: shared SQLAlchemy MetaData let migration 0002 create future tables, causing DuplicateTable. Separate metadata for revision 0003, retain historical 0002. Run 48982591530 then failed Ruff I001/F811 due to direct fixture imports. Move shared fixtures into tests/conftest.py; keep PostgreSQL opt-in markers and all assertions. Latest CI pending.
+
+## P2-C/D initial CI
+
+Run 48988111630 failed Ruff F401 in test_rag.py (unused dataclasses.replace); now used in new wrong-source and post-retrieval content mutation regressions. Keep all checks. Runtime errors now make the benchmark CLI fail, preserving a report for inspection. Extractive known-fixture scores are not evidence of real LLM or semantic verification.

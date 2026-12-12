@@ -55,6 +55,7 @@ jobs:
       - run: uv run --locked python -m medsim.rag.cli benchmark --backend extractive --mode keyword
       - run: uv run --locked python -m medsim.rag.cli benchmark --backend extractive --mode parent_keyword
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: rag-extractive-reports
           path: data/runtime/rag_extractive_*_report.json

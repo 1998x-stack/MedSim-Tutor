@@ -72,6 +72,9 @@ async def benchmark(service: AnswerService, scope: Scope, mode: str, backend: st
             "policy_cases": len(denied),
             "policy_correct": sum(row["correct"] for row in denied),
             "policy_evidence_leaks": sum(bool(row["actual_ids"]) for row in denied),
+            "runtime_errors": sum(row["actual_behavior"] in {
+                "refuse_unavailable", "refuse_invalid_output",
+            } for row in selected),
         }
     return {"dataset_id": dataset.dataset_id, "dataset_version": dataset.version,
             "source_sha256": dataset.source_sha256, "release_sha256": initial.digest,
@@ -124,8 +127,9 @@ async def run(args: argparse.Namespace) -> int:
                 output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
                 print(json.dumps({"status": "COMPLETE", "backend": args.backend, "mode": args.mode,
                                   "summary": report["summary"]}))
-                # Policy leak is a hard failure, unlike a quality target on this tiny fixture.
-                return int(report["summary"]["all"]["policy_evidence_leaks"] != 0)
+                # Runtime failures must not be reported as a successful model benchmark.
+                summary = report["summary"]["all"]
+                return int(bool(summary["policy_evidence_leaks"] or summary["runtime_errors"]))
     except (RetrievalError, ReviewError, sa.exc.SQLAlchemyError, OSError, RuntimeError, ValueError):
         print(json.dumps({"status": "FAIL", "reason": "RAG runtime unavailable"}))
         return 1

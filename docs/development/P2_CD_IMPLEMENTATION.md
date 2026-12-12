@@ -27,3 +27,5 @@ uv run --locked python -m medsim.rag.cli benchmark --backend llm --mode keyword
 For vector/reranker modes use a separate pinned local model environment, existing release collection and explicit model paths/fingerprints; CLI flags --model-path --fingerprint --reranker-path --reranker-fingerprint --device. Actual model dependencies are not locked in the application environment. Reports go to data/runtime/rag_*_report.json. Compare quality, not only completion; policy leakage is a hard failure. UI playground deferred; local CLI only.
 
 Remaining P2 gate: blind held-out data, actual model inference and ablations, child-vector indexing, semantic claim verification, real document and teacher review, qualified authentication, and P0 local runtime. Do not promote phase or merge drafts.
+
+Additional hardening: topic anchors must belong to the original demo source ID/version, not a second linked document. Benchmark exits nonzero for runtime errors or policy evidence leaks; quality misses are recorded independently.

@@ -79,7 +79,12 @@ class AnswerService:
                 unit = canonical.get(hit.unit["unit_id"])
                 if unit is None or unit != hit.unit:
                     raise RetrievalError("candidate is not canonical release evidence")
-                if policy.anchor and policy.anchor in unit["content"] and len(unit["content"]) <= 1500:
+                if (
+                    unit["source_id"] == "demo-device-orientation"
+                    and unit["source_version"] == "1.0"
+                    and policy.anchor and policy.anchor in unit["content"]
+                    and len(unit["content"]) <= 1500
+                ):
                     candidates.append(unit)
             if not candidates:
                 return Answer("refuse_insufficient")
